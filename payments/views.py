@@ -30,8 +30,10 @@ class CreateCheckoutSession(APIView):
 
         # Create Stripe Checkout Session
         session = stripe.checkout.Session.create(
-            mode="payment",
+            mode="payment", #other modes are subscription(charge recurring payments /subscription cycle automatically) and setup(save info dont create session yet) 
 
+    #enable adaptive pricing if want to charge after conversion from customers currency in usd ,conversion is handled by card issuer or bank
+    #of customer 
             line_items=[
                 {
                     "price_data": {
@@ -44,12 +46,17 @@ class CreateCheckoutSession(APIView):
                     "quantity": quantity,
                 }
             ],
-
+            #these endpoints dont exist yet in frontend 
             success_url="http://localhost:5173/success",
             cancel_url="http://localhost:5173/cancel",
+
+            # idempotency_key=idempotency key is usually database order id 
+
         )
 
         return Response({
             "checkout_url": session.url,
             "session_id": session.id,
         })
+
+    #integrate stripe webhook for final confirmation of payment status ,stripe will push payment status to django after webhook in integrated
